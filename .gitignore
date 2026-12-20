@@ -1,10 +1,9 @@
-References/Maison_Algerie/
+runtime/
+Captures/
+__pycache__/
+*.pyc
+*.log
 Saved/
 Intermediate/
 DerivedDataCache/
 Binaries/
-runtime/
-assets/
-Captures/
-__pycache__/
-*.log
