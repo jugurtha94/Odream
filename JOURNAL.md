@@ -45,3 +45,7 @@ test_rooms.py a vérifié A puis B séparément, la traversée du salon, la port
 La terrasse, la sphère et le combat ont des messages contextuels. Après le contact, cinq fragments racontent le lien au vaisseau. Une patrouille authentique et trois copies traversent la vallée. Le système bloque les tirs non identifiés et les tirs amis. Le premier indice est un appel commun à une station dont la position reste inconnue. La bague, les vingt ans de construction et cet indice sont des ajouts narratifs révisables.
 
 chapter.py, orb.frag et valley.frag contiennent la nouvelle séquence. Tests hors écran de proximité, analyse, verrouillage, bouclier, défaite, reprise, victoire et réinitialisation. Régression test_rooms.py et test_fleet.py réussie. Vol local limité, horizon photographique répété, modèles stylisés, aucune poursuite de la station pour le moment. Les souvenirs sont écrits, seule la sphère est vocalisée.
+
+## Convoi continu
+
+Départ à 10 s, arrivée à 55 s et stabilisation à 71 s. Six modèles recyclés sur trois trajectoires, dont un croissant ambre, une couronne violette et une nef verte. Les couloirs de vol se décalent pendant la montée. Le son et l’éclairage du convoi s’estompent à l’entrée dans la chambre. Vérification hors écran de l’attente par échantillons d’une seconde sur une heure simulée, des raccourcis, de la montée et du chapitre suivant.

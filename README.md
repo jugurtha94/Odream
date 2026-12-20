@@ -40,9 +40,9 @@ Aucune installation supplémentaire nécessaire pour cet essai local. Pour une f
  
 ## Séquence jouable du convoi à la chambre
 
-Depuis Jouer.cmd, rester sur la terrasse et lever le regard. Le temps avance pendant que la fenêtre a le focus. À 30 s le premier des cinq courriers apparaît. Vers 1 min 30 le passage éclaire la vallée. À 2 min le ciel se vide. À 3 min la soucoupe arrive de la droite et se stabilise à 3 min 16. Gagner la cour par le salon, le couloir et le hall. Si le joueur y est déjà, la montée commence à la stabilisation. La rue et la terrasse restent hors de la zone. La montée dure 16 s. Regarder derrière soi et vers le bas pour voir la maison.
+Depuis Jouer.cmd, rester sur la terrasse et lever le regard. Le temps avance pendant que la fenêtre a le focus. Le convoi démarre à 10 s et entre progressivement dans le champ de vision. La grande soucoupe arrive à 55 s et se stabilise à 1 min 11. Les six modèles du convoi défilent par vagues pendant toute la visite et jusqu’à la fin de la montée. Gagner la cour par le salon, le couloir et le hall. Si le joueur y est déjà, la montée commence à la stabilisation. La rue et la terrasse restent hors de la zone. La montée dure 16 s. Regarder derrière soi et vers le bas pour voir la maison.
 
-J avance successivement à 30 s, 1 min 22 et 2 min 59. Trois pressions au départ permettent donc de voir directement l’arrivée. R relance le rêve depuis le début. Échap suspend la séquence. En apesanteur, ZQSD ou WASD pour flotter, Espace pour monter et Maj pour descendre. Approcher la sphère bleue puis appuyer sur E pour entrer en contact.
+J avance successivement à 10 s, 32 s et 54 s. Trois pressions au départ permettent donc de voir directement l’arrivée. R relance le rêve depuis le début. Échap suspend la séquence. En apesanteur, ZQSD ou WASD pour flotter, Espace pour monter et Maj pour descendre. Approcher la sphère bleue puis appuyer sur E pour entrer en contact.
 
 test_fleet.py vérifie le déroulement et enregistre sept captures. test_window.py teste la marche, la porte et l’ascension en fenêtre avec attente abrégée. Il exécute six pas de simulation par image. Les fichiers fleet.py, fleet.vert et fleet.frag gèrent les vaisseaux et la montée. Les sons sont générés localement au premier lancement avec NumPy.
 

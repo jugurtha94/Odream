@@ -5,6 +5,9 @@ from pathlib import Path
 from panda3d.core import Vec4,Vec3,Shader,TransparencyAttrib,ColorBlendAttrib
 from model import quad,flush
 
+FIRST, ARRIVAL, READY = 10, 55, 71
+INTERVAL = 5.5
+
 def smooth(x):
     x=max(0,min(1,x))
     return x*x*(3-2*x)
@@ -91,6 +94,51 @@ def synth():
             w.setparams((1,2,rate,0,'NONE','NONE'))
             w.writeframes((a*30000).astype('<i2').tobytes())
 
+def sculpt(root,kind):
+    # Sections swept across a curved spine. The three craft share the carrier's panel shader.
+    amber=(1,.61,.22)
+    violet=(.82,.53,1)
+    jade=(.36,1,.75)
+    def shell(point,light,segments=72,ribs=24):
+        row=None
+        for i in range(segments+1):
+            u=i/segments
+            new=[point(u,tau*j/ribs) for j in range(ribs+1)]
+            if row:
+                for j in range(ribs):
+                    lit=j in (0,ribs//2,ribs*3//4) or (i%6==1 and j in (14,16,20,22))
+                    quad('bulb' if lit else 'plain',[row[j],new[j],new[j+1],row[j+1]],1,1,
+                         light if lit else .52+.21*cos(i*.39+j*.82))
+            row=new
+    if kind==0:
+        # Croissant, extrémités effilées et carène ventrale.
+        def manta(u,a):
+            v=2*u-1
+            r=sin(pi*u)**.64
+            return 5-12*v*v+4*r*cos(a),13*v,2*v*v+1.4*r*sin(a)
+        shell(manta,amber)
+        for r in (1.3,1.8):
+            band(r,-1.47,r+.14,-1.52,amber,'bulb',56,.12)
+    elif kind==1:
+        # Une couronne elliptique à deux pistes autour d'un noyau suspendu.
+        for r,h in [(8,0),(5,-1)]:
+            def halo(u,a):
+                b=u*tau
+                d=r+.97*cos(a)
+                return d*1.35*cos(b),d*sin(b),h+.85*sin(a)+.77*sin(3*b)
+            shell(halo,violet,96)
+        shell(lambda u,a: (3.1*cos(pi*u),2*sin(pi*u)*cos(a),1.85*sin(pi*u)*sin(a)),violet,32)
+    else:
+        # Nef longue et segmentée, deux nacelles décalées en hauteur.
+        for side in (-1,0,1):
+            def spine(u,a):
+                r=sin(pi*u)**.48*(1+.12*cos(16*pi*u))
+                return ((u-.5)*(34 if not side else 22)-4*abs(side),
+                        side*(3+1.4*sin(pi*u))+r*cos(a)*(2.2-abs(side)),
+                        1.6*abs(side)+r*sin(a)*(1.7-.58*abs(side)))
+            shell(spine,jade)
+    flush(root)
+
 class Encounter:
     def __init__(self,g):
         self.g=g
@@ -115,7 +163,11 @@ class Encounter:
             node=self.root.attachNewNode('Courrier')
             escort(node,i)
             self.ships.append(node)
-        self.ships.extend([self.ships[0].copyTo(self.root),self.ships[1].copyTo(self.root)])
+        for i,name in enumerate(('Croissant','Couronne','Nef')):
+            node=self.root.attachNewNode(name)
+            sculpt(node,i)
+            self.ships.append(node)
+        self.ships=[self.ships[i] for i in (3,0,4,1,5,2)]
         self.field=self.root.attachNewNode('Colonne')
         band(4.5,3.21,2.86,32,(.32,.81,1),'star',96)
         flush(self.field)
@@ -151,7 +203,7 @@ class Encounter:
 
     def skip(self):
         if self.g.paused or self.lift is not None:return
-        self.t=30 if self.t<30 else 82 if self.t<82 else max(179,self.t)
+        self.t=next((v for v in (FIRST,32,ARRIVAL-1) if self.t<v),self.t)
 
     def tick(self,dt):
         g=self.g
@@ -159,29 +211,42 @@ class Encounter:
         t=self.t
         power=0
         source=Vec3(0)
-        for i,(ship,start) in enumerate(zip(self.ships,[30,42,58,76,88])):
-            q=(t-start)/32
-            if not 0<q<1:
+        # Six reusable meshes. Finite GPU and audio load even after hours of waiting.
+        fade=1-smooth((t-self.lift[0]-13)/3) if self.lift else 1
+        weight=0.
+        for i,ship in enumerate(self.ships):
+            age=t-FIRST-i*INTERVAL
+            cycle,local=divmod(age,len(self.ships)*INTERVAL)
+            lane=(i+int(cycle))%3
+            q=local/(32,32,32)[lane]
+            if age<0 or q>=1 or fade<=0:
                 ship.hide()
                 continue
             ship.show()
-            x=13.54+135*(q-.5)
-            y=41-4*i+4*sin(q*pi)
-            z=23+i*2.35
+            phase=cycle*2.39+i
+            x=13.54+124*(q-.5)
+            y=(17,30,44)[lane]+1.5*sin(q*pi+phase)
+            # Keep even the crescent tips outside the ascending player's path.
+            if self.lift:
+                y+=15*smooth((t-self.lift[0])/5)
+            z=(19,23,26)[lane]+.85*sin(q*tau+phase)
             ship.setPos(x,y,z)
-            ship.setHpr(0,7*sin(t*.23+i),-9+5*i)
-            ship.setScale((.65,.85,1.14,1.56,1.02)[i])
-            ship.setShaderInput('visibility',smooth(min(q,1-q)*9))
-            strength=sin(pi*q)**2*(.64+.16*i)
-            if strength>power:source=ship.getPos();power=strength
-        approach=smooth((t-180)/16)
-        presence=smooth((t-180)/9)
-        if t>=180:
+            ship.setHpr(4*cos(q*pi+phase),6*sin(q*tau+phase),4*cos(q*tau))
+            ship.setScale((.79,.73,1.05,.87,.82,1.)[i]*(1+.1*sin(phase)))
+            ship.setShaderInput('visibility',float(smooth(min(q,1-q)*9)*fade))
+            strength=sin(pi*q)**4*(.77+.15*cos(i))*fade
+            source+=ship.getPos()*strength
+            weight+=strength
+        if weight>0:source/=weight
+        power=min(1.05,weight*.52)
+        approach=smooth((t-ARRIVAL)/16)
+        presence=smooth((t-ARRIVAL)/9)
+        if t>=ARRIVAL:
             self.master.show()
             self.master.setPos(13.54+34*(1-approach),14.7+61*(1-approach),32+18*(1-approach))
-            self.master.setShaderInput('visibility',smooth((t-180)/4))
+            self.master.setShaderInput('visibility',smooth((t-ARRIVAL)/4))
         else:self.master.hide()
-        if t>=196 and self.lift is None and 11.55<=g.y<=18.3 and .7<=g.x<=19.4:
+        if t>=READY and self.lift is None and 11.55<=g.y<=18.3 and .7<=g.x<=19.4:
             self.lift=(t,g.x,g.y)
         elapsed=t-self.lift[0] if self.lift else 0
         strength=smooth(elapsed/2)*(1-smooth((elapsed-12)/4))
@@ -211,11 +276,11 @@ class Encounter:
         self.root.setShaderInput('moment',Vec4(t,strength,elapsed,approach))
         g.scene.setShaderInput('passage',Vec4(source,power))
         g.scene.setShaderInput('arrival',Vec4(presence,approach,strength,t))
-        quiet=smooth((t-112)/8)
+        quiet=smooth((t-ARRIVAL)/8)
         g.sounds[0].setVolume(.21*(1-.91*quiet))
         for s,(X,Y) in zip(g.sounds[1:4],[(15,4),(3,17),(19,18)]):
             s.setVolume(.24*(1-.98*quiet)/(1+.08*hypot(g.x-X,g.y-Y)))
-        for s,vol in zip(self.audio,[power*.56,presence*(.51-.22*strength),strength*.64]):
+        for s,vol in zip(self.audio,[power*(.48-.24*presence),presence*(.51-.22*strength),strength*.64]):
             s.setVolume(vol)
         self.audio[0].setBalance(.8*sin(atan2(source.x-g.x,source.y-g.y)+radians(g.h)))
 

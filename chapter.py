@@ -4,7 +4,7 @@ from direct.gui.OnscreenText import OnscreenText
 from math import sin,cos,tau,radians,exp,atan2,degrees
 from pathlib import Path
 from model import quad,tube,flush
-from fleet import band
+from fleet import band, ARRIVAL, READY
 from random import Random
 
 CYAN=(.43,.93,1,1)
@@ -148,7 +148,7 @@ class Chapter:
     def shortcut(self):
         if self.g.paused or self.phase!='home':return
         g=self.g
-        g.event.t=213;g.event.lift=(196,13.54,14.7)
+        g.event.t=READY+17;g.event.lift=(READY,13.54,14.7)
         g.x,g.y,g.z,g.h,g.p=13.54,14.7,39,0,0
         g.keys.clear();g.event.velocity=Vec3(0)
         g.view((g.x,g.y,g.z),0,0)
@@ -171,10 +171,10 @@ class Chapter:
             return
         if not e.lift:
             if t<12:self.text('I     /     LA TERRASSE','Je connais ce silence. C’est le début du rêve.','Souris   ·   Regarder autour de soi                 ZQSD   ·   Marcher')
-            elif 37<t<45:self.text('','Ils suivent tous la même route, au-dessus de chez nous.','')
-            elif 121<t<130:self.text('','Le dernier a disparu derrière la crête.\nPourquoi ai-je l’impression que je dois rester ?','')
-            elif 184<t<193:self.text('','Celui-là ralentit. Il vient vers la maison.','')
-            elif t>=196:
+            elif 21<t<29:self.text('','Ils suivent tous la même route, au-dessus de chez nous.','')
+            elif 41<t<49:self.text('','D’autres les suivent. Ils passent tous au-dessus de la vallée.','')
+            elif ARRIVAL+4<t<READY-2:self.text('','Celui-là ralentit. Il vient vers la maison.','')
+            elif t>=READY:
                 if g.y<5.12 and (g.x>11.16 or g.y<1.56):hint='Entrez au salon par A ou B. Appuyez sur E près de la porte.'
                 elif g.x>11.16 and g.y>8.2:hint='Ouvrez la porte Cour et sortez sous la soucoupe.'
                 elif 7.45<g.x<11.16 and g.y<7.78:hint='Traversez le salon jusqu’à la porte du couloir.'

@@ -2,7 +2,7 @@
 0. Inspecter outils, matériel, repository et photos. Établir plan spatial, hypothèses, configuration cible et méthode de test. Créer projet Unreal si faisable; sinon expliquer le blocage exact.
 1. Maison et cour explorables, trajet terrasse-porte-cour, sans voitures. Comparer captures aux photos et faire valider les proportions.
 2. Paysage montagneux, nuit, audio naturel et éclairage réaliste.
-3. Convoi animé, pause mystérieuse, soucoupe principale stationnaire, éclairage dynamique et son distinctif. Déclenchements robustes même si le joueur regarde ailleurs.
+3. Convoi continu jusqu’à l’embarquement, soucoupe principale stationnaire, éclairage dynamique et son distinctif. Déclenchements robustes même si le joueur regarde ailleurs.
 4. Aspiration continue et transition vers intérieur, apesanteur confortable.
 5. Sphère interactive, voix exacte, souvenirs, révélation, cockpit et pilotage initial. Tranche jouable complète de 10–20 minutes.
 6. Pilotage avancé, combats fictifs, identification, progression, enquête, base et archives.
